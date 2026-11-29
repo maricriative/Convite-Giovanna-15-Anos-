@@ -35,9 +35,6 @@
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html { scroll-behavior: smooth; background: #0F3057; }
 
-/* CORREÇÃO DO PATTERN: o body não pode ter fundo próprio, senão ele
-   cobre as camadas com z-index negativo (pattern). A cor de fundo agora
-   fica na camada body::before (z-index -3), e o pattern por cima (-2). */
 body {
   background: transparent;
   color: var(--texto-escuro);
@@ -86,22 +83,19 @@ body::before {
 }
 #intro.open { transform: translateY(-100%); opacity: 0; }
 
-/* ---------- PÉTALAS (começam na seção "Meus 15 Anos" e passam POR TRÁS do conteúdo) ---------- */
+/* ---------- PÉTALAS ----------
+   A animação agora é feita por JavaScript (Web Animations API),
+   com valores em pixels. Não depende mais de var() dentro de @keyframes
+   nem é desligada pela opção "reduzir movimento" do celular. */
 #zona-petalas { position: relative; overflow: hidden; }
 #petalas { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 #zona-petalas > section.sec { z-index: 1; }
-.petala { position: absolute; top: -30px; animation: cair linear infinite; will-change: transform; }
+.petala { position: absolute; top: -30px; left: 0; will-change: transform; }
 .petala i {
   display: block; border-radius: 150% 0 150% 0; opacity: 0.85;
   background: linear-gradient(135deg, var(--pink-brilho), var(--pink-bouganville));
-  animation: balancar ease-in-out infinite alternate;
+  will-change: transform;
 }
-@keyframes cair { from { transform: translateY(0); } to { transform: translateY(calc(var(--h) + 60px)); } }
-@keyframes balancar {
-  from { transform: translateX(calc(var(--dx) * -1)) rotate(-30deg); }
-  to   { transform: translateX(var(--dx)) rotate(210deg); }
-}
-@media (prefers-reduced-motion: reduce) { #petalas { display: none; } }
 
 /* ---------- BOTÃO DA MÚSICA ---------- */
 #btnMusica {
@@ -139,16 +133,16 @@ body::before {
 }
 .hero .conteudo-bottom { position: relative; z-index: 3; width: 100%; max-width: 420px; margin-top: auto; padding-bottom: 10px; }
 
-/* DATA AUMENTADA */
 .hero .dia-semana {
-  font-family: var(--fonte-titulo); font-size: 1.15rem; letter-spacing: 0.25em;
+  font-family: var(--fonte-titulo); font-size: 1.05rem; letter-spacing: 0.25em;
   color: var(--pink-bouganville); font-weight: 700; text-transform: uppercase;
   text-shadow: 0 1px 6px rgba(255, 255, 255, 0.9);
 }
+/* DATA: reduzida um pouco (antes: clamp(1.9rem, 8.5vw, 2.6rem)) */
 .hero .data {
-  font-family: var(--fonte-titulo); font-size: clamp(1.9rem, 8.5vw, 2.6rem);
+  font-family: var(--fonte-titulo); font-size: clamp(1.5rem, 6.8vw, 2.1rem);
   line-height: 1.15; letter-spacing: 0.04em; color: var(--azul-cobalto);
-  font-weight: 700; margin-bottom: 18px; text-transform: uppercase;
+  font-weight: 700; margin-bottom: 16px; text-transform: uppercase;
   text-shadow: 0 2px 10px rgba(255, 255, 255, 0.95), 0 0 2px rgba(255, 255, 255, 0.9);
 }
 
@@ -188,6 +182,48 @@ h2 { font-family: var(--fonte-titulo); font-weight: 600; font-size: 1.8rem; text
   box-shadow: var(--sombra-glow); background: #000;
 }
 .video-box iframe, .video-box video { width: 100%; height: 100%; border: 0; object-fit: contain; background: #000; }
+
+/* ---------- DRESS CODE: retângulo branco atrás do texto ---------- */
+.caixa-dress {
+  display: block; width: fit-content; max-width: 100%; margin: 0 auto;
+  background: #ffffff; padding: 16px 40px;
+  border: 1px solid var(--borda-glass); border-radius: 10px;
+  box-shadow: var(--sombra-glow);
+  font-family: var(--fonte-titulo); font-size: 1.25rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; text-align: center;
+  color: var(--azul-cobalto);
+}
+
+/* ---------- GALERIA ---------- */
+.galeria { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.gal-item {
+  padding: 0; overflow: hidden; border-radius: 12px; aspect-ratio: 3/4;
+  border: 2px solid var(--azul-greco); background: #fff;
+  box-shadow: 0 6px 18px rgba(27, 73, 101, 0.15);
+  transition: transform 0.2s;
+}
+.gal-item:active { transform: scale(0.97); }
+.gal-item img { width: 100%; height: 100%; object-fit: cover; }
+
+#lightbox {
+  position: fixed; inset: 0; z-index: 300; display: none;
+  align-items: center; justify-content: center;
+  background: rgba(10, 25, 47, 0.94);
+}
+#lightbox.aberto { display: flex; }
+#lightbox img { max-width: 92vw; max-height: 82vh; object-fit: contain; border-radius: 8px; }
+#lightbox button {
+  position: absolute; color: #fff; font-size: 2.2rem; line-height: 1;
+  width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 255, 255, 0.12);
+  display: flex; align-items: center; justify-content: center;
+}
+#lightbox .lb-fechar { top: calc(14px + env(safe-area-inset-top, 0px)); right: 14px; }
+#lightbox .lb-prev { left: 10px; top: 50%; transform: translateY(-50%); }
+#lightbox .lb-next { right: 10px; top: 50%; transform: translateY(-50%); }
+#lightbox .lb-cont {
+  position: absolute; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); left: 0; right: 0;
+  text-align: center; color: #fff; font-size: 0.85rem; letter-spacing: 0.1em;
+}
 
 .botoes { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
 .btn {
@@ -230,6 +266,14 @@ footer .logomarca { max-width: 220px; height: auto; margin: 18px auto 0; display
 <div id="intro" role="dialog"></div>
 <main id="app"></main>
 
+<div id="lightbox" role="dialog" aria-label="Galeria de fotos">
+  <button class="lb-fechar" aria-label="Fechar">&times;</button>
+  <button class="lb-prev" aria-label="Foto anterior">&#8249;</button>
+  <img id="lbImg" alt="">
+  <button class="lb-next" aria-label="Próxima foto">&#8250;</button>
+  <div class="lb-cont" id="lbCont"></div>
+</div>
+
 <script>
 /* ==========================================================================
    ✏️ CONFIGURAÇÕES DO CONVITE (SANTORINI / MAMMA MIA)
@@ -238,9 +282,8 @@ const CONFIG = {
   nome: "",
 
   /* 🏷️ LOGOS DO RODAPÉ — lista de URLs de imagens (pode colocar mais de uma).
-     Exemplo: logosRodape: ["https://.../minha-logo.png"]
      Deixe [] para não mostrar nenhuma. */
-  logosRodape: ["https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/GIGI02.png?raw=true"],
+  logosRodape: [],
 
   fundoPattern: "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/FUNDO%20TRANSPARENTE-15.png?raw=true",
 
@@ -259,9 +302,18 @@ const CONFIG = {
   fotoCapa: "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/Capa01.png?raw=true",
   fotoDebutante: "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/FotoGigi.jpeg?raw=true",
 
-  /* 🎬 TEASER: aceita link do YouTube OU arquivo de vídeo (.mp4).
-     Se o vídeo está no mesmo repositório do GitHub, use o link no formato abaixo.
-     Se o arquivo estiver na mesma pasta do HTML, pode usar só "Videogigi.mp4". */
+  /* 🖼️ GALERIA DE FOTOS — coloque quantas quiser (uma URL por linha).
+     Se as fotos estão no mesmo repositório do GitHub, use o formato:
+     "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/NOME-DA-FOTO.jpg?raw=true"
+     Deixe [] para esconder a galeria. */
+  galeria: [
+    "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/FotoGigi.jpeg?raw=true",
+    "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/Capa01.png?raw=true"
+    // , "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/Foto3.jpg?raw=true"
+    // , "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/Foto4.jpg?raw=true"
+  ],
+
+  /* 🎬 TEASER: aceita link do YouTube OU arquivo de vídeo (.mp4). */
   videoTeaser: "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/Videogigi.mp4?raw=true",
 
   mensagem: {
@@ -313,7 +365,7 @@ function extrairIdYoutube(url) {
   return m ? m[1] : url;
 }
 
-/* ---------- PÉTALAS ---------- */
+/* ---------- PÉTALAS (Web Animations API: valores reais em pixels) ---------- */
 function iniciarPetalas() {
   const zona = $('#zona-petalas'), box = $('#petalas');
   if (!zona || !box) return;
@@ -321,23 +373,31 @@ function iniciarPetalas() {
   let alturaAtual = 0;
   function montar() {
     const h = zona.offsetHeight;
-    if (Math.abs(h - alturaAtual) < 80) return;
+    if (!h || Math.abs(h - alturaAtual) < 80) return;
     alturaAtual = h;
-    box.style.setProperty('--h', h + 'px');
     box.innerHTML = '';
     const qtd = Math.min(60, Math.max(14, Math.round(h / 110)));
     for (let i = 0; i < qtd; i++) {
       const p = document.createElement('span');
-      const w = rnd(9, 17), dur = h / rnd(45, 80);
+      const w = rnd(9, 17), dur = h / rnd(45, 80), dx = rnd(25, 80);
       p.className = 'petala';
-      p.style.cssText = `left:${rnd(0, 100)}%;animation-duration:${dur}s;animation-delay:${-rnd(0, dur)}s;`;
-      p.innerHTML = `<i style="width:${w}px;height:${w * 0.75}px;--dx:${rnd(25, 80)}px;animation-duration:${rnd(2.5, 5)}s;animation-delay:${-rnd(0, 4)}s"></i>`;
+      p.style.left = rnd(0, 100) + '%';
+      p.innerHTML = `<i style="width:${w}px;height:${w * 0.75}px"></i>`;
       box.appendChild(p);
+      if (!p.animate) continue;
+      p.animate(
+        [{ transform: 'translateY(0px)' }, { transform: `translateY(${h + 60}px)` }],
+        { duration: dur * 1000, delay: -rnd(0, dur) * 1000, iterations: Infinity, easing: 'linear', fill: 'both' }
+      );
+      p.firstChild.animate(
+        [{ transform: `translateX(${-dx}px) rotate(-30deg)` }, { transform: `translateX(${dx}px) rotate(210deg)` }],
+        { duration: rnd(2.5, 5) * 1000, delay: -rnd(0, 4) * 1000, iterations: Infinity, direction: 'alternate', easing: 'ease-in-out', fill: 'both' }
+      );
     }
   }
   montar();
   if ('ResizeObserver' in window) new ResizeObserver(montar).observe(zona);
-  else addEventListener('load', montar);
+  addEventListener('load', montar);
 }
 
 /* ---------- MÚSICA (YouTube, invisível) + BOTÃO PLAY/PAUSE ---------- */
@@ -431,6 +491,14 @@ if (C.mensagem) add('convite', `
   <p class="texto">${C.mensagem.texto}</p>
   ${C.fotoDebutante ? `<img class="foto-debutante" src="${C.fotoDebutante}" alt="${C.nome || 'Giovanna'}">` : ''}`);
 
+/* Galeria de fotos */
+const fotosGaleria = (C.galeria || []).filter(Boolean);
+if (fotosGaleria.length) add('galeria', `
+  ${titulo('Galeria')}
+  <div class="galeria">
+    ${fotosGaleria.map((u, i) => `<button type="button" class="gal-item" data-i="${i}" aria-label="Abrir foto ${i + 1}"><img src="${u}" alt="Foto ${i + 1}" loading="lazy"></button>`).join('')}
+  </div>`, true);
+
 if (C.videoTeaser) {
   const ehArquivo = /\.(mp4|webm|mov|m4v)(\?|$)/i.test(C.videoTeaser);
   const vId = ehArquivo ? null : extrairIdYoutube(C.videoTeaser);
@@ -466,7 +534,7 @@ if (C.programacao && C.programacao.length) add('programacao', `
 
 if (C.dressCode) add('traje', `
   ${titulo(C.dressCode.titulo)}
-  <p class="texto">${C.dressCode.texto}</p>`);
+  <div class="caixa-dress">${C.dressCode.texto}</div>`);
 
 if (C.rsvp && C.rsvp.whatsapp) add('confirmar', `
   ${titulo('Confirmar Presença')}
@@ -483,7 +551,6 @@ if (C.rsvp && C.rsvp.whatsapp) add('confirmar', `
     <button class="btn" type="submit">Confirmar no WhatsApp</button>
   </form>`, true);
 
-/* Rodapé (logo do nome removida; logomarca só aparece se preenchida em CONFIG.logomarca) */
 const rodape = `
 <footer>
   <p style="color:var(--pink-bouganville); font-weight:600; font-size:1.1rem;">${C.hashtag}</p>
@@ -492,6 +559,37 @@ const rodape = `
 
 $('#app').innerHTML = capa + `<div id="zona-petalas"><div id="petalas" aria-hidden="true"></div>${secoes.join('')}</div>` + rodape;
 iniciarPetalas();
+
+/* ---------- Lightbox da galeria ---------- */
+const lb = $('#lightbox'), lbImg = $('#lbImg'), lbCont = $('#lbCont');
+let lbIndice = 0;
+function lbMostrar(i) {
+  const n = fotosGaleria.length;
+  lbIndice = (i + n) % n;
+  lbImg.src = fotosGaleria[lbIndice];
+  lbCont.textContent = `${lbIndice + 1} / ${n}`;
+}
+function lbAbrir(i) { lbMostrar(i); lb.classList.add('aberto'); document.body.classList.add('locked'); }
+function lbFechar() { lb.classList.remove('aberto'); document.body.classList.remove('locked'); }
+document.querySelectorAll('.gal-item').forEach(b => b.onclick = () => lbAbrir(+b.dataset.i));
+$('.lb-fechar').onclick = lbFechar;
+$('.lb-prev').onclick = e => { e.stopPropagation(); lbMostrar(lbIndice - 1); };
+$('.lb-next').onclick = e => { e.stopPropagation(); lbMostrar(lbIndice + 1); };
+lb.onclick = e => { if (e.target === lb) lbFechar(); };
+addEventListener('keydown', e => {
+  if (!lb.classList.contains('aberto')) return;
+  if (e.key === 'Escape') lbFechar();
+  if (e.key === 'ArrowLeft') lbMostrar(lbIndice - 1);
+  if (e.key === 'ArrowRight') lbMostrar(lbIndice + 1);
+});
+let toqueX = null;
+lb.addEventListener('touchstart', e => { toqueX = e.touches[0].clientX; }, { passive: true });
+lb.addEventListener('touchend', e => {
+  if (toqueX === null) return;
+  const dx = e.changedTouches[0].clientX - toqueX;
+  if (Math.abs(dx) > 50) lbMostrar(lbIndice + (dx < 0 ? 1 : -1));
+  toqueX = null;
+});
 
 /* Teaser em arquivo: pausa a música enquanto o vídeo toca */
 const teaser = $('#teaserVideo');
