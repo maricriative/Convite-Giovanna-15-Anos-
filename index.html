@@ -665,8 +665,11 @@ if (C.dressCode) add('traje', `
 
 if (C.rsvp && C.rsvp.whatsapp) add('confirmar', `
   ${titulo('Confirmar Presença')}
-  <p class="texto" style="font-size:0.95rem;">Confirme sua presença até <b>${C.rsvp.prazo}</b></p>
-  <form id="formRsvp">
+ <p class="texto" style="font-size:0.95rem; text-align:center;">
+  Confirme sua presença até
+  <b style="display:block; margin-top:4px;">${C.rsvp.prazo}</b>
+</p>
+<form id="formRsvp">
     <label>Seu Nome Completo <input name="nome" required autocomplete="name"></label>
     <label>Você irá comparecer?
       <select name="presenca">
