@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0F3057">
 <meta name="msapplication-navbutton-color" content="#0F3057">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -56,7 +56,7 @@ body::before {
   pointer-events: none;
 }
 
-/* ---------- PATTERN DE AZULEJOS ---------- */
+/* ---------- PATTERN DE FUNDO ---------- */
 #pattern-bg {
   position: fixed; inset: 0; pointer-events: none; z-index: -2;
   background-repeat: repeat; background-position: center;
@@ -81,12 +81,28 @@ body::before {
   width: 130px; height: 130px; border-radius: 50%;
   background: transparent; cursor: pointer;
 }
+/* anel pulsante: mostra onde tocar */
+.area-selo-clique::after {
+  content: ""; position: absolute; inset: -6px; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  animation: anel 2.2s ease-out infinite; pointer-events: none;
+}
+@keyframes anel { 0% { transform: scale(0.85); opacity: 0.9; } 100% { transform: scale(1.4); opacity: 0; } }
+.dica-abrir {
+  position: absolute; z-index: 4; left: 0; right: 0;
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  text-align: center; color: #fff; font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); pointer-events: none;
+}
+#pularAbertura {
+  position: absolute; z-index: 20; display: none;
+  top: calc(16px + env(safe-area-inset-top, 0px)); right: 16px;
+  padding: 8px 16px; border-radius: 20px;
+  background: rgba(0, 0, 0, 0.45); color: #fff; font-size: 0.8rem; letter-spacing: 0.08em;
+}
 #intro.open { transform: translateY(-100%); opacity: 0; }
 
-/* ---------- PÉTALAS ----------
-   A animação agora é feita por JavaScript (Web Animations API),
-   com valores em pixels. Não depende mais de var() dentro de @keyframes
-   nem é desligada pela opção "reduzir movimento" do celular. */
+/* ---------- PÉTALAS (animadas por JavaScript) ---------- */
 #zona-petalas { position: relative; overflow: hidden; }
 #petalas { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 #zona-petalas > section.sec { z-index: 1; }
@@ -122,6 +138,7 @@ body::before {
   padding: 40px 20px calc(40px + env(safe-area-inset-bottom, 0px));
   position: relative; overflow: hidden;
   background-size: cover; background-position: center;
+  background-color: var(--azul-cobalto);
 }
 .hero::before { content: ""; position: absolute; inset: 12px; border: 1px solid var(--borda-glass); pointer-events: none; z-index: 2; }
 .hero .conteudo-topo { position: relative; z-index: 3; width: 100%; max-width: 420px; margin-top: 20px; }
@@ -138,7 +155,6 @@ body::before {
   color: var(--pink-bouganville); font-weight: 700; text-transform: uppercase;
   text-shadow: 0 1px 6px rgba(255, 255, 255, 0.9);
 }
-/* DATA: reduzida um pouco (antes: clamp(1.9rem, 8.5vw, 2.6rem)) */
 .hero .data {
   font-family: var(--fonte-titulo); font-size: clamp(1.5rem, 6.8vw, 2.1rem);
   line-height: 1.15; letter-spacing: 0.04em; color: var(--azul-cobalto);
@@ -182,26 +198,31 @@ h2 { font-family: var(--fonte-titulo); font-weight: 600; font-size: 1.8rem; text
   box-shadow: var(--sombra-glow); background: #000;
 }
 .video-box iframe, .video-box video { width: 100%; height: 100%; border: 0; object-fit: contain; background: #000; }
+.video-erro {
+  height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; padding: 24px; text-align: center; color: #fff; font-size: 0.9rem;
+}
 
-/* ---------- DRESS CODE: retângulo branco atrás do texto ---------- */
+/* ---------- DRESS CODE ---------- */
 .caixa-dress {
   display: block; width: fit-content; max-width: 100%; margin: 0 auto;
   background: #ffffff; padding: 16px 40px;
   border: 1px solid var(--borda-glass); border-radius: 10px;
   box-shadow: var(--sombra-glow);
   font-family: var(--fonte-corpo); font-size: 1.05rem; font-weight: 400;
-line-height: 1.7; text-align: center;
-color: var(--texto-suave);
+  line-height: 1.7; text-align: center;
+  color: var(--texto-suave);
 }
 
 /* ---------- GALERIA ---------- */
 .galeria { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .gal-item {
   padding: 0; overflow: hidden; border-radius: 12px; aspect-ratio: 3/4;
-  border: 2px solid var(--azul-greco); background: #fff;
+  border: 2px solid var(--azul-greco); background: #e8eef4;
   box-shadow: 0 6px 18px rgba(27, 73, 101, 0.15);
   transition: transform 0.2s;
 }
+.gal-item.falhou { display: none; }
 .gal-item:active { transform: scale(0.97); }
 .gal-item img { width: 100%; height: 100%; object-fit: cover; }
 
@@ -240,7 +261,8 @@ color: var(--texto-suave);
 form { display: grid; gap: 14px; margin-top: 10px; text-align: left; }
 label { display: grid; gap: 4px; font-size: 0.85rem; color: var(--azul-cobalto); font-weight: 600; }
 input, select, textarea {
-  font: inherit; padding: 12px; border: 1px solid var(--borda-glass); border-radius: 8px;
+  font: inherit; font-size: 16px; /* 16px evita o zoom automático do iPhone */
+  padding: 12px; border: 1px solid var(--borda-glass); border-radius: 8px;
   background: #ffffff; color: var(--texto-escuro); width: 100%;
 }
 textarea { min-height: 80px; }
@@ -281,8 +303,16 @@ footer .logomarca { max-width: 220px; height: auto; margin: 18px auto 0; display
 const CONFIG = {
   nome: "",
 
-  /* 🏷️ LOGOS DO RODAPÉ — lista de URLs de imagens (pode colocar mais de uma).
-     Deixe [] para não mostrar nenhuma. */
+  /* 📁 ONDE ESTÃO OS ARQUIVOS (imagens e vídeos)
+     Pode escrever de 3 jeitos em qualquer campo abaixo — todos funcionam:
+       1) só o nome do arquivo:  "VideoAbertura001.mp4"
+          (procura na mesma pasta do convite e, se não achar, no repositório do GitHub abaixo)
+       2) link do GitHub:        "https://github.com/.../blob/main/Foto.jpg?raw=true"
+          (é convertido sozinho para um link direto, que abre melhor no celular)
+       3) qualquer outro link:   "https://..." */
+  repositorio: { usuario: "maricriative", nome: "Convite-Giovanna-15-Anos-", ramo: "main" },
+
+  /* 🏷️ LOGOS DO RODAPÉ — lista de imagens. Deixe [] para não mostrar. */
   logosRodape: ["https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/GIGI02.png?raw=true"],
 
   fundoPattern: "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/LogoMono.png?raw=true",
@@ -302,15 +332,14 @@ const CONFIG = {
   fotoCapa: "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/Capa01.png?raw=true",
   fotoDebutante: "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/FotoGigi.jpeg?raw=true",
 
-  /* 🖼️ GALERIA DE FOTOS — coloque quantas quiser (uma URL por linha).
-     Se as fotos estão no mesmo repositório do GitHub, use o formato:
-     "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/NOME-DA-FOTO.jpg?raw=true"
+  /* 🖼️ GALERIA DE FOTOS — coloque quantas quiser (uma por linha).
+     Foto que não abrir é escondida sozinha (não aparece ícone quebrado).
      Deixe [] para esconder a galeria. */
   galeria: [
     "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/FotoGigi.jpeg?raw=true",
     "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/WhatsApp%20Image%202026-11-27%20at%2014.55.34.jpeg?raw=true"
-    // , "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/Foto3.jpg?raw=true"
-    // , "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/Foto4.jpg?raw=true"
+    // , "Foto3.jpg"
+    // , "Foto4.jpg"
   ],
 
   /* 🎬 TEASER: aceita link do YouTube OU arquivo de vídeo (.mp4). */
@@ -329,12 +358,9 @@ const CONFIG = {
     mapsUrl: "https://maps.app.goo.gl/Gzf8Xx3cnN6VUARr5?g_st=iw", wazeUrl: ""
   },
 
-  programacao: [
-    { hora: "", titulo: "" },
-    { hora: "", titulo: "" },
-    { hora: "", titulo: "" },
-    { hora: "", titulo: "" }
-  ],
+  /* 📋 PROGRAMAÇÃO — DESATIVADA. Para reativar, preencha, por exemplo:
+     programacao: [ { hora: "20h00", titulo: "Boas-vindas" } ] */
+  programacao: [],
 
   dressCode: { titulo: "Dress Code", texto: "Esporte Fino" },
 
@@ -357,15 +383,72 @@ const enc = encodeURIComponent;
 
 document.title = `${C.nome || '15 Anos'} — XV Anos`;
 
-if (C.fundoPattern) $('#pattern-bg').style.backgroundImage = `url("${C.fundoPattern}")`;
+/* ---------- ARQUIVOS: lista de endereços para tentar, em ordem ----------
+   Converte links "github.com/.../blob/..." em links diretos e, se um falhar,
+   tenta o próximo (raw.githubusercontent -> jsDelivr). */
+function candidatos(u) {
+  u = (u || '').trim();
+  if (!u) return [];
+  if (/^(data:|blob:)/i.test(u)) return [u];
+  const gh = u.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:blob|raw)\/([^/]+)\/([^?#]+)/i);
+  if (gh) {
+    const [, us, rp, br, path] = gh;
+    return [
+      `https://raw.githubusercontent.com/${us}/${rp}/${br}/${path}`,
+      `https://cdn.jsdelivr.net/gh/${us}/${rp}@${br}/${path}`
+    ];
+  }
+  if (/^https?:\/\//i.test(u)) return [u];
+  const rel = u.includes('%') ? u : encodeURI(u);
+  const R = C.repositorio;
+  if (!R) return [rel];
+  return [
+    rel,
+    `https://raw.githubusercontent.com/${R.usuario}/${R.nome}/${R.ramo}/${rel}`,
+    `https://cdn.jsdelivr.net/gh/${R.usuario}/${R.nome}@${R.ramo}/${rel}`
+  ];
+}
+
+/* Coloca em <img>/<video> o primeiro endereço; se der erro, tenta o seguinte. */
+function usarFontes(el, lista, aoFalhar) {
+  if (!lista.length) { if (aoFalhar) aoFalhar(); return; }
+  let i = 0;
+  el.addEventListener('error', () => {
+    i++;
+    if (i < lista.length) el.src = lista[i];
+    else if (aoFalhar) aoFalhar();
+  });
+  el.src = lista[0];
+}
+
+/* Para imagens de fundo (CSS): testa cada endereço até um carregar. */
+function carregarImagem(lista) {
+  return new Promise(res => {
+    let i = 0;
+    const tenta = () => {
+      if (i >= lista.length) return res(null);
+      const im = new Image();
+      im.onload = () => res(lista[i]);
+      im.onerror = () => { i++; tenta(); };
+      im.src = lista[i];
+    };
+    tenta();
+  });
+}
+function fundo(el, url) {
+  if (!el || !url) return;
+  carregarImagem(candidatos(url)).then(ok => { if (ok) el.style.backgroundImage = `url("${ok}")`; });
+}
+
+fundo($('#pattern-bg'), C.fundoPattern);
 
 function extrairIdYoutube(url) {
   if (!url) return null;
   const m = url.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
-  return m ? m[1] : url;
+  return m ? m[1] : null;
 }
 
-/* ---------- PÉTALAS (Web Animations API: valores reais em pixels) ---------- */
+/* ---------- PÉTALAS ---------- */
 function iniciarPetalas() {
   const zona = $('#zona-petalas'), box = $('#petalas');
   if (!zona || !box) return;
@@ -404,28 +487,32 @@ function iniciarPetalas() {
 const ICO_NOTA = '<svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>';
 const btnMusica = $('#btnMusica');
 let ytPlayer = null;
+let querTocar = false;          // pedido para tocar feito antes do player ficar pronto
 let retomarAposVideo = false;
 
-const musicaTocando = () => ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === 1;
+const musicaTocando = () => !!(ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === 1);
 
 function atualizaBtnMusica() {
   const tocando = musicaTocando();
   if (!btnMusica.firstChild) btnMusica.innerHTML = ICO_NOTA;
-  btnMusica.classList.toggle('tocando', !!tocando);
+  btnMusica.classList.toggle('tocando', tocando);
   btnMusica.setAttribute('aria-label', tocando ? 'Pausar música' : 'Tocar música');
 }
 atualizaBtnMusica();
 
 btnMusica.onclick = () => {
-  if (!ytPlayer || !ytPlayer.playVideo) return;
   retomarAposVideo = false;
-  if (musicaTocando()) ytPlayer.pauseVideo(); else ytPlayer.playVideo();
+  if (!ytPlayer || !ytPlayer.playVideo) { querTocar = true; return; }
+  if (musicaTocando()) { querTocar = false; ytPlayer.pauseVideo(); } else ytPlayer.playVideo();
   setTimeout(atualizaBtnMusica, 150);
 };
 
-const tag = document.createElement('script');
-tag.src = "https://www.youtube.com/iframe_api";
-document.head.appendChild(tag);
+if (extrairIdYoutube(C.youtubeAudioUrl)) {
+  const tag = document.createElement('script');
+  tag.src = "https://www.youtube.com/iframe_api";
+  tag.onerror = () => btnMusica.classList.remove('visivel');
+  document.head.appendChild(tag);
+}
 
 function onYouTubeIframeAPIReady() {
   const videoId = extrairIdYoutube(C.youtubeAudioUrl);
@@ -433,38 +520,60 @@ function onYouTubeIframeAPIReady() {
   ytPlayer = new YT.Player('yt-player', {
     videoId: videoId,
     playerVars: { autoplay: 0, controls: 0, loop: 1, playlist: videoId, playsinline: 1 },
-    events: { onStateChange: atualizaBtnMusica }
+    events: {
+      onReady: () => { if (querTocar) ytPlayer.playVideo(); atualizaBtnMusica(); },
+      onStateChange: atualizaBtnMusica
+    }
   });
 }
 
 /* ---------- TELA DE ABERTURA ---------- */
 const intro = $('#intro');
-if (C.usarTelaDeAbertura) {
-  if (C.imagemAbertura) intro.style.backgroundImage = `url("${C.imagemAbertura}")`;
-  intro.innerHTML = `
-    ${C.videoAbertura ? `<video id="videoAberturaPlayer" src="${C.videoAbertura}" playsinline></video>` : ''}
-    <button class="area-selo-clique" id="abrir" aria-label="Abrir Convite"></button>`;
-} else { intro.remove(); btnMusica.classList.add('visivel'); }
+let abrindo = false, fechado = false;
 
 function fecharAberturaEEntrar() {
+  if (fechado) return;
+  fechado = true;
+  const v = $('#videoAberturaPlayer');
+  if (v) { try { v.pause(); } catch (e) {} }
   intro.classList.add('open');
   document.body.classList.remove('locked');
   btnMusica.classList.add('visivel');
+  querTocar = true;
   if (ytPlayer && typeof ytPlayer.playVideo === 'function') ytPlayer.playVideo();
   setTimeout(() => { intro.remove(); atualizaBtnMusica(); }, 1100);
 }
 
 if (C.usarTelaDeAbertura) {
+  intro.innerHTML = `
+    ${C.videoAbertura ? `<video id="videoAberturaPlayer" playsinline preload="auto"></video>
+    <button id="pularAbertura" type="button">Pular</button>` : ''}
+    <button class="area-selo-clique" id="abrir" aria-label="Abrir Convite"></button>
+    <p class="dica-abrir">Toque para abrir</p>`;
+  fundo(intro, C.imagemAbertura);
+
+  const vAb = $('#videoAberturaPlayer');
+  if (vAb) {
+    usarFontes(vAb, candidatos(C.videoAbertura), () => {
+      vAb.dataset.falhou = '1';
+      if (abrindo) fecharAberturaEEntrar();   // se o vídeo não abrir, entra direto no convite
+    });
+    $('#pularAbertura').onclick = fecharAberturaEEntrar;
+  }
+
   $('#abrir').onclick = () => {
-    const videoPlayer = $('#videoAberturaPlayer');
-    if (videoPlayer) {
-      videoPlayer.style.display = 'block';
-      videoPlayer.play();
-      videoPlayer.onended = fecharAberturaEEntrar;
-      videoPlayer.onclick = fecharAberturaEEntrar;
-    } else fecharAberturaEEntrar();
+    if (abrindo) return;
+    abrindo = true;
+    if (!vAb || vAb.dataset.falhou) return fecharAberturaEEntrar();
+    vAb.style.display = 'block';
+    $('#pularAbertura').style.display = 'block';
+    vAb.onended = fecharAberturaEEntrar;
+    vAb.onclick = fecharAberturaEEntrar;
+    const p = vAb.play();
+    if (p && p.catch) p.catch(fecharAberturaEEntrar);
+    setTimeout(() => { if (!fechado && vAb.currentTime === 0) fecharAberturaEEntrar(); }, 8000);
   };
-} else document.body.classList.remove('locked');
+} else { intro.remove(); btnMusica.classList.add('visivel'); document.body.classList.remove('locked'); }
 
 /* ---------- Construção das Seções ---------- */
 const secoes = [];
@@ -474,7 +583,7 @@ function add(id, html, alt) {
 const titulo = t => `<h2>${t}</h2><div class="ornamento"></div>`;
 
 const capa = `
-<header class="hero" id="inicio" style="background-image:url('${C.fotoCapa}')">
+<header class="hero" id="inicio">
   <div class="conteudo-topo">
     <p class="tag-15"></p>
     ${C.nome ? `<h1 class="nome-texto">${C.nome}</h1>` : ''}
@@ -489,43 +598,54 @@ const capa = `
 if (C.mensagem) add('convite', `
   ${titulo(C.mensagem.titulo)}
   <p class="texto">${C.mensagem.texto}</p>
-  ${C.fotoDebutante ? `<img class="foto-debutante" src="${C.fotoDebutante}" alt="${C.nome || 'Giovanna'}">` : ''}`);
+  ${C.fotoDebutante ? `<img class="foto-debutante" data-src="${C.fotoDebutante}" data-falha="ocultar" alt="${C.nome || 'Giovanna'}">` : ''}`);
 
 /* Galeria de fotos */
 const fotosGaleria = (C.galeria || []).filter(Boolean);
 if (fotosGaleria.length) add('galeria', `
   ${titulo('Galeria')}
   <div class="galeria">
-    ${fotosGaleria.map((u, i) => `<button type="button" class="gal-item" data-i="${i}" aria-label="Abrir foto ${i + 1}"><img src="${u}" alt="Foto ${i + 1}" loading="lazy"></button>`).join('')}
+    ${fotosGaleria.map((u, i) => `<button type="button" class="gal-item" aria-label="Abrir foto ${i + 1}"><img data-src="${u}" data-falha="galeria" alt="Foto ${i + 1}" loading="lazy"></button>`).join('')}
   </div>`, true);
 
 if (C.videoTeaser) {
   const ehArquivo = /\.(mp4|webm|mov|m4v)(\?|$)/i.test(C.videoTeaser);
   const vId = ehArquivo ? null : extrairIdYoutube(C.videoTeaser);
   const player = ehArquivo
-    ? `<video id="teaserVideo" src="${C.videoTeaser}" controls playsinline preload="metadata"></video>`
+    ? `<video id="teaserVideo" data-src="${C.videoTeaser}" data-falha="teaser" controls playsinline preload="metadata"></video>`
     : `<iframe src="https://www.youtube.com/embed/${vId}?rel=0" allowfullscreen loading="lazy"></iframe>`;
   if (ehArquivo || vId) add('video', `${titulo('Teaser')}<div class="video-box">${player}</div>`);
 }
 
-if (C.local) add('local', `
-  ${titulo('Onde & Quando')}
-  <p class="texto">${diaSemana}, ${dataLonga}</p>
-  <div class="glass-card">
-    <h3 style="font-family:var(--fonte-titulo); font-size:1.4rem; color:var(--azul-cobalto);">${C.local.titulo}</h3>
-    <p style="color:var(--pink-bouganville); font-weight:600; font-size:1.1rem; margin:6px 0;">${C.local.horario}</p>
-    <p style="font-weight:600; color:var(--azul-greco);">${C.local.espaco}</p>
-    <p style="font-size:0.88rem; opacity:0.85; margin-bottom:14px;">${C.local.endereco}</p>
-    <div class="botoes">
-      <a class="btn" href="https://www.google.com/maps/search/?api=1&query=${enc(C.local.espaco + ' ' + C.local.endereco)}" target="_blank">Google Maps</a>
-      <a class="btn vazado" href="https://waze.com/ul?q=${enc(C.local.endereco)}&navigate=yes" target="_blank">Waze</a>
-    </div>
-  </div>`);
+if (C.local) {
+  const mapsHref = C.local.mapsUrl || `https://www.google.com/maps/search/?api=1&query=${enc(C.local.espaco + ' ' + C.local.endereco)}`;
+  const wazeHref = C.local.wazeUrl || `https://waze.com/ul?q=${enc(C.local.endereco)}&navigate=yes`;
+  const pad = n => String(n).padStart(2, '0');
+  const stamp = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+  const fim = new Date(data.getTime() + 5 * 36e5);
+  const agendaHref = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${enc('15 Anos da ' + (C.nome || 'Giovanna'))}&dates=${stamp(data)}/${stamp(fim)}&location=${enc(C.local.espaco + ', ' + C.local.endereco)}&details=${enc(C.frase || '')}`;
+  add('local', `
+    ${titulo('Onde & Quando')}
+    <p class="texto">${diaSemana}, ${dataLonga}</p>
+    <div class="glass-card">
+      <h3 style="font-family:var(--fonte-titulo); font-size:1.4rem; color:var(--azul-cobalto);">${C.local.titulo}</h3>
+      <p style="color:var(--pink-bouganville); font-weight:600; font-size:1.1rem; margin:6px 0;">${C.local.horario}</p>
+      <p style="font-weight:600; color:var(--azul-greco);">${C.local.espaco}</p>
+      <p style="font-size:0.88rem; opacity:0.85; margin-bottom:14px;">${C.local.endereco}</p>
+      <div class="botoes">
+        <a class="btn" href="${mapsHref}" target="_blank" rel="noopener">Google Maps</a>
+        <a class="btn vazado" href="${wazeHref}" target="_blank" rel="noopener">Waze</a>
+        <a class="btn vazado" href="${agendaHref}" target="_blank" rel="noopener">Salvar na agenda</a>
+      </div>
+    </div>`);
+}
 
-if (C.programacao && C.programacao.length) add('programacao', `
+/* Programação: só aparece se houver itens preenchidos (hoje está desativada) */
+const itensProg = (C.programacao || []).filter(p => p && (p.hora || p.titulo));
+if (itensProg.length) add('programacao', `
   ${titulo('Programação')}
   <div class="glass-card" style="text-align:left;">
-    ${C.programacao.map(p => `
+    ${itensProg.map(p => `
       <div style="display:flex; gap:16px; margin-bottom:12px; align-items:center;">
         <span style="color:var(--pink-bouganville); font-family:var(--fonte-titulo); font-weight:700;">${p.hora}</span>
         <span style="font-size:0.95rem; font-weight:500;">${p.titulo}</span>
@@ -554,24 +674,46 @@ if (C.rsvp && C.rsvp.whatsapp) add('confirmar', `
 const rodape = `
 <footer>
   <p style="color:var(--pink-bouganville); font-weight:600; font-size:1.1rem;">${C.hashtag}</p>
-  ${(C.logosRodape || []).filter(Boolean).map(u => `<img src="${u}" alt="Logo" class="logomarca">`).join('')}
+  ${(C.logosRodape || []).filter(Boolean).map(u => `<img data-src="${u}" data-falha="ocultar" alt="Logo" class="logomarca">`).join('')}
 </footer>`;
 
 $('#app').innerHTML = capa + `<div id="zona-petalas"><div id="petalas" aria-hidden="true"></div>${secoes.join('')}</div>` + rodape;
+fundo($('#inicio'), C.fotoCapa);
 iniciarPetalas();
+
+/* Liga todas as imagens/vídeos do convite aos seus endereços (com plano B) */
+document.querySelectorAll('[data-src]').forEach(el => {
+  const lista = candidatos(el.dataset.src);
+  usarFontes(el, lista, () => {
+    const modo = el.dataset.falha;
+    if (modo === 'galeria') {
+      el.closest('.gal-item').classList.add('falhou');
+      if (!document.querySelector('.gal-item:not(.falhou)')) { const s = $('#galeria'); if (s) s.style.display = 'none'; }
+    } else if (modo === 'teaser') {
+      const box = el.closest('.video-box');
+      if (box) box.innerHTML = `<div class="video-erro"><span>Não foi possível carregar o vídeo aqui.</span><a class="btn" href="${lista[0] || '#'}" target="_blank" rel="noopener">Abrir vídeo</a></div>`;
+    } else {
+      el.style.display = 'none';
+    }
+  });
+});
 
 /* ---------- Lightbox da galeria ---------- */
 const lb = $('#lightbox'), lbImg = $('#lbImg'), lbCont = $('#lbCont');
+const itensGal = () => [...document.querySelectorAll('.gal-item:not(.falhou)')];
 let lbIndice = 0;
 function lbMostrar(i) {
-  const n = fotosGaleria.length;
-  lbIndice = (i + n) % n;
-  lbImg.src = fotosGaleria[lbIndice];
-  lbCont.textContent = `${lbIndice + 1} / ${n}`;
+  const L = itensGal();
+  if (!L.length) return lbFechar();
+  lbIndice = (i + L.length) % L.length;
+  const im = L[lbIndice].querySelector('img');
+  lbImg.src = im.currentSrc || im.src;
+  lbCont.textContent = `${lbIndice + 1} / ${L.length}`;
+  const prox = new Image(); prox.src = (L[(lbIndice + 1) % L.length].querySelector('img').currentSrc) || '';
 }
 function lbAbrir(i) { lbMostrar(i); lb.classList.add('aberto'); document.body.classList.add('locked'); }
-function lbFechar() { lb.classList.remove('aberto'); document.body.classList.remove('locked'); }
-document.querySelectorAll('.gal-item').forEach(b => b.onclick = () => lbAbrir(+b.dataset.i));
+function lbFechar() { lb.classList.remove('aberto'); if (fechado || !C.usarTelaDeAbertura) document.body.classList.remove('locked'); }
+document.querySelectorAll('.gal-item').forEach(b => b.onclick = () => lbAbrir(itensGal().indexOf(b)));
 $('.lb-fechar').onclick = lbFechar;
 $('.lb-prev').onclick = e => { e.stopPropagation(); lbMostrar(lbIndice - 1); };
 $('.lb-next').onclick = e => { e.stopPropagation(); lbMostrar(lbIndice + 1); };
@@ -623,7 +765,8 @@ if (form) {
     const f = new FormData(form), vai = f.get('presenca') === 'sim';
     let msg = `Olá! Sou ${f.get('nome')}. ` + (vai ? `Confirmo minha presença nos 15 Anos da ${C.nome || 'Giovanna'}!` : `Infelizmente não poderei comparecer.`);
     if (f.get('recado')) msg += `\nRecado: ${f.get('recado')}`;
-    open(`https://wa.me/${C.rsvp.whatsapp}?text=${enc(msg)}`, '_blank');
+    const url = `https://wa.me/${C.rsvp.whatsapp}?text=${enc(msg)}`;
+    if (!window.open(url, '_blank')) location.href = url;
   };
 }
 </script>
