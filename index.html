@@ -148,6 +148,14 @@ body::before {
   line-height: 1.1; margin: 10px 0 0; color: var(--azul-cobalto);
   letter-spacing: 0.02em; filter: drop-shadow(0 2px 8px rgba(255, 255, 255, 0.8));
 }
+/* Logomarca do nome na CAPA */
+.hero .logo-nome {
+  display: block;
+  width: min(78vw, 340px);
+  height: auto;
+  margin: 14px auto 0;
+  filter: drop-shadow(0 2px 8px rgba(255, 255, 255, 0.7));
+}
 .hero .conteudo-bottom { position: relative; z-index: 3; width: 100%; max-width: 420px; margin-top: auto; padding-bottom: 10px; }
 
 .hero .dia-semana {
@@ -269,7 +277,8 @@ textarea { min-height: 80px; }
 
 /* Rodapé */
 footer { background: var(--azul-cobalto); color: #ffffff; text-align: center; padding: 48px 20px calc(48px + env(safe-area-inset-bottom, 0px)); }
-footer .logomarca { max-width: 220px; height: auto; margin: 18px auto 0; display: block; }
+/* Logomarca do nome no RODAPÉ */
+footer .logomarca { width: min(70vw, 240px); height: auto; margin: 18px auto 0; display: block; }
 
 #yt-player-container { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; left: -9999px; }
 
@@ -312,8 +321,12 @@ const CONFIG = {
        3) qualquer outro link:   "https://..." */
   repositorio: { usuario: "maricriative", nome: "Convite-Giovanna-15-Anos-", ramo: "main" },
 
-  /* 🏷️ LOGOS DO RODAPÉ — lista de imagens. Deixe [] para não mostrar. */
-  logosRodape: ["https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/GIGI02.png?raw=true"],
+  /* 🏷️ LOGOMARCAS DO NOME "GIOVANNA"
+     logoNome        → aparece na CAPA (topo, onde ficava o nome)
+     logoNomeRodape  → aparece no RODAPÉ (embaixo)
+     Aceitam só o nome do arquivo ou o link do GitHub. Deixe "" para não mostrar. */
+  logoNome:       "LogoNome.png",
+  logoNomeRodape: "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/GIGI02.png?raw=true",
 
   fundoPattern: "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/LogoMono.png?raw=true",
 
@@ -586,7 +599,9 @@ const capa = `
 <header class="hero" id="inicio">
   <div class="conteudo-topo">
     <p class="tag-15"></p>
-    ${C.nome ? `<h1 class="nome-texto">${C.nome}</h1>` : ''}
+    ${C.logoNome
+      ? `<h1 style="margin:0"><img class="logo-nome" data-src="${C.logoNome}" data-falha="ocultar" alt="${C.nome || 'Giovanna'}"></h1>`
+      : (C.nome ? `<h1 class="nome-texto">${C.nome}</h1>` : '')}
   </div>
   <div class="conteudo-bottom">
     <p class="dia-semana">${diaSemana}</p>
@@ -674,7 +689,7 @@ if (C.rsvp && C.rsvp.whatsapp) add('confirmar', `
 const rodape = `
 <footer>
   <p style="color:var(--pink-bouganville); font-weight:600; font-size:1.1rem;">${C.hashtag}</p>
-  ${(C.logosRodape || []).filter(Boolean).map(u => `<img data-src="${u}" data-falha="ocultar" alt="Logo" class="logomarca">`).join('')}
+  ${C.logoNomeRodape ? `<img data-src="${C.logoNomeRodape}" data-falha="ocultar" alt="Giovanna" class="logomarca">` : ''}
 </footer>`;
 
 $('#app').innerHTML = capa + `<div id="zona-petalas"><div id="petalas" aria-hidden="true"></div>${secoes.join('')}</div>` + rodape;
