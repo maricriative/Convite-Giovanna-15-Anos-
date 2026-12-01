@@ -200,6 +200,10 @@ h2 { font-family: var(--fonte-titulo); font-weight: 600; font-size: 1.8rem; text
   box-shadow: var(--sombra-glow); background: #000;
 }
 .video-box iframe, .video-box video { width: 100%; height: 100%; border: 0; object-fit: contain; background: #000; }
+/* Teaser sem som: esconde os controles de volume/mudo */
+#teaserVideo::-webkit-media-controls-mute-button,
+#teaserVideo::-webkit-media-controls-volume-slider,
+#teaserVideo::-webkit-media-controls-volume-slider-container { display: none !important; }
 .video-erro {
   height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 14px; padding: 24px; text-align: center; color: #fff; font-size: 0.9rem;
@@ -344,10 +348,18 @@ const CONFIG = {
      Foto que não abrir é escondida sozinha (não aparece ícone quebrado).
      Deixe [] para esconder a galeria. */
   galeria: [
-    "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/gi01.jpeg?raw=true", "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/gi02.jpeg?raw=true", "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/gi03.jpeg?raw=true", "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/gi04.jpeg?raw=true", "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/gi05.jpeg?raw=true"
-  "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/gi06.jpeg?raw=true", "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/gi07.jpeg?raw=true", "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/gi08.jpeg?raw=true"],
+    "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/gi01.jpeg?raw=true",
+    "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/gi02.jpeg?raw=true",
+    "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/gi03.jpeg?raw=true",
+    "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/gi04.jpeg?raw=true",
+    "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/gi05.jpeg?raw=true",
+    "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/gi06.jpeg?raw=true",
+    "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/gi07.jpeg?raw=true",
+    "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/gi08.jpeg?raw=true"
+  ],
 
-  /* 🎬 TEASER: aceita link do YouTube OU arquivo de vídeo (.mp4). */
+  /* 🎬 TEASER: aceita link do YouTube OU arquivo de vídeo (.mp4).
+     O vídeo em arquivo toca SEM SOM e não interrompe a música do convite. */
   videoTeaser: "https://github.com/maricriative/Convite-Giovanna-15-Anos-/blob/main/Videogigi.mp4?raw=true",
 
   mensagem: {
@@ -493,7 +505,6 @@ const ICO_NOTA = '<svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V
 const btnMusica = $('#btnMusica');
 let ytPlayer = null;
 let querTocar = false;          // pedido para tocar feito antes do player ficar pronto
-let retomarAposVideo = false;
 
 const musicaTocando = () => !!(ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === 1);
 
@@ -506,7 +517,6 @@ function atualizaBtnMusica() {
 atualizaBtnMusica();
 
 btnMusica.onclick = () => {
-  retomarAposVideo = false;
   if (!ytPlayer || !ytPlayer.playVideo) { querTocar = true; return; }
   if (musicaTocando()) { querTocar = false; ytPlayer.pauseVideo(); } else ytPlayer.playVideo();
   setTimeout(atualizaBtnMusica, 150);
@@ -619,7 +629,7 @@ if (C.videoTeaser) {
   const ehArquivo = /\.(mp4|webm|mov|m4v)(\?|$)/i.test(C.videoTeaser);
   const vId = ehArquivo ? null : extrairIdYoutube(C.videoTeaser);
   const player = ehArquivo
-    ? `<video id="teaserVideo" data-src="${C.videoTeaser}" data-falha="teaser" controls playsinline preload="metadata"></video>`
+    ? `<video id="teaserVideo" data-src="${C.videoTeaser}" data-falha="teaser" muted controls controlsList="nodownload noremoteplayback" disablepictureinpicture playsinline preload="metadata"></video>`
     : `<iframe src="https://www.youtube.com/embed/${vId}?rel=0" allowfullscreen loading="lazy"></iframe>`;
   if (ehArquivo || vId) add('video', `${titulo('Teaser')}<div class="video-box">${player}</div>`);
 }
@@ -741,12 +751,16 @@ lb.addEventListener('touchend', e => {
   toqueX = null;
 });
 
-/* Teaser em arquivo: pausa a música enquanto o vídeo toca */
+/* Teaser em arquivo: SEM SOM e a música do convite continua tocando */
 const teaser = $('#teaserVideo');
 if (teaser) {
-  teaser.onplay = () => { if (musicaTocando()) { retomarAposVideo = true; ytPlayer.pauseVideo(); } };
-  const volta = () => { if (retomarAposVideo && ytPlayer) { retomarAposVideo = false; ytPlayer.playVideo(); } };
-  teaser.onpause = volta; teaser.onended = volta;
+  teaser.muted = true;
+  teaser.defaultMuted = true;
+  teaser.volume = 0;
+  teaser.addEventListener('volumechange', () => {
+    if (!teaser.muted || teaser.volume !== 0) { teaser.muted = true; teaser.volume = 0; }
+  });
+  teaser.addEventListener('play', () => { teaser.muted = true; teaser.volume = 0; });
 }
 
 /* Revelar ao rolar */
